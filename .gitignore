@@ -109,3 +109,4 @@ scripts/data
 
 # Assistant scratch dirs
 .claude/
+./idbleed
