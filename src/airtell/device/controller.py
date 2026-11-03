@@ -147,19 +147,25 @@ class SniffleDeviceController:
                     pass
 
             if self.ser is not None:
-                # Cancel read if supported
+                # Cancel read if supported so reader thread wakes up cleanly before fd is closed
                 if hasattr(self.ser, "cancel_read"):
                     try:
                         self.ser.cancel_read()
-                    except (OSError, RuntimeError):
+                    except (OSError, RuntimeError, TypeError):
                         pass
+
+        if self._reader_thread and self._reader_thread.is_alive():
+            self._reader_thread.join(timeout=0.5)
+
+        with self._lock:
+            if self.ser is not None:
                 try:
                     self.ser.close()
-                except (OSError, RuntimeError):
+                except (OSError, RuntimeError, TypeError):
                     pass
 
         if self._reader_thread and self._reader_thread.is_alive():
-            self._reader_thread.join(timeout=2.0)
+            self._reader_thread.join(timeout=1.5)
         self._reader_thread = None
         self.is_open = False
 
@@ -187,7 +193,7 @@ class SniffleDeviceController:
         while self._running and self.ser is not None:
             try:
                 line = self.ser.readline()
-            except (OSError, RuntimeError):
+            except (OSError, RuntimeError, TypeError, AttributeError):
                 break
 
             if not self._running:

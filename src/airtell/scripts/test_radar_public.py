@@ -1,9 +1,15 @@
 #!/usr/bin/env python
 #
 
+from pathlib import Path
+import sys
 import pytest
 import time
 import numpy as np
+
+_SCRIPT_DIR = Path(__file__).resolve().parent
+if str(_SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_DIR))
 
 from sniffle.radar.models import LinkSample, NodeType
 from sniffle.radar.public_devices import PublicDeviceManager

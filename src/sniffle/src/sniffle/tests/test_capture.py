@@ -8,11 +8,10 @@ import sys
 import time
 from unittest.mock import MagicMock, patch
 import pytest
-import os
 from pathlib import Path
 
-_SNIFFLE_CLI = Path("/home/self/git/Sniffle/Sniffle/python_cli")
-if _SNIFFLE_CLI.exists() and str(_SNIFFLE_CLI) not in sys.path:
+_SNIFFLE_CLI = Path(__file__).resolve().parents[1]
+if str(_SNIFFLE_CLI) not in sys.path:
     sys.path.insert(0, str(_SNIFFLE_CLI))
 
 from sniffle.radar.capture import (

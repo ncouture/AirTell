@@ -388,7 +388,7 @@ Create the personal extcap directory and create a symlink to `sniffle_extcap.py`
 
 ```bash
 mkdir -p ~/.local/lib/wireshark/extcap
-ln -s /home/self/git/Sniffle/Sniffle/python_cli/sniffle_extcap.py ~/.local/lib/wireshark/extcap/
+ln -s src/airtell/scripts/sniffle_extcap.py ~/.local/lib/wireshark/extcap/
 chmod +x ~/.local/lib/wireshark/extcap/sniffle_extcap.py
 ```
 

@@ -9,6 +9,12 @@ import io
 import sys
 import numpy as np
 
+from pathlib import Path
+
+_SCRIPT_DIR = Path(__file__).resolve().parent
+if str(_SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_DIR))
+
 from sniffle.radar.demuxer import StreamDemuxer
 from sniffle.radar.models import LinkSample
 from radar_tomography import build_parser, run_radar_pipeline, generate_simulated_samples
@@ -31,7 +37,11 @@ def test_cli_parser_help_and_defaults():
 
 
 def test_packaged_sample_dataset_loading():
-    dataset_path = os.path.join(os.path.dirname(__file__), "radar_sample_data.json")
+    candidates = [
+        _SCRIPT_DIR / "radar_sample_data.json",
+        _SCRIPT_DIR.parents[1] / "sniffle/src/sniffle/radar_sample_data.json",
+    ]
+    dataset_path = next((str(p) for p in candidates if p.exists()), str(candidates[0]))
     assert os.path.exists(dataset_path)
 
     demuxer = StreamDemuxer()

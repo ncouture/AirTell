@@ -10,10 +10,10 @@ SRC_DIR = Path(__file__).resolve().parent.parent / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-# Optionally add reference Sniffle library if present
-SNIFFLE_CLI_DIR = Path("/home/self/git/Sniffle/Sniffle/python_cli")
-if SNIFFLE_CLI_DIR.exists() and str(SNIFFLE_CLI_DIR) not in sys.path:
-    sys.path.insert(0, str(SNIFFLE_CLI_DIR))
+# ensure sniffle scripts are importable
+SRC_DIR = Path(__file__).resolve().parent.parent / "src/airtell/scripts/"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
 
 
 @pytest.fixture
