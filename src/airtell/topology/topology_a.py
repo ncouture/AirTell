@@ -31,11 +31,23 @@ class TopologyAOrchestrator(BaseTopology):
         observer_channel: int = 37,
         observer_hop: bool = False,
         event_queue: Any | None = None,
+        stimulator_channel: int | None = None,
+        chan1: int | None = None,
+        chan2: int | None = None,
     ) -> None:
         super().__init__(device1=device1, device2=device2)
+        base_chan = observer_channel
+        stimulator_chan = chan1 if chan1 is not None else base_chan
+        observer_chan = chan2 if chan2 is not None else stimulator_chan
+        if stimulator_channel is not None and chan1 is None:
+            stimulator_chan = stimulator_channel
+
         self.stimulator: SniffleDeviceController | None = device1
         self.observer: SniffleDeviceController = device2
-        self.observer_channel: int = observer_channel
+        self.observer_channel: int = observer_chan
+        self.stimulator_channel: int = stimulator_chan
+        self.chan1: int = stimulator_chan
+        self.chan2: int = observer_chan
         self.observer_hop: bool = observer_hop
         self.event_queue: Any | None = event_queue
 
@@ -59,6 +71,9 @@ class TopologyAOrchestrator(BaseTopology):
         observer_hop: bool = False,
         single_dongle: bool = False,
         event_queue: Any | None = None,
+        stimulator_channel: int | None = None,
+        chan1: int | None = None,
+        chan2: int | None = None,
     ) -> TopologyAOrchestrator:
         """Create a mock-backed Topology A instance for offline simulation."""
         shared_bus = bus or VirtualRadioBus()
@@ -70,6 +85,9 @@ class TopologyAOrchestrator(BaseTopology):
             observer_channel=observer_channel,
             observer_hop=observer_hop,
             event_queue=event_queue,
+            stimulator_channel=stimulator_channel,
+            chan1=chan1,
+            chan2=chan2,
         )
 
     @classmethod
@@ -82,6 +100,9 @@ class TopologyAOrchestrator(BaseTopology):
         allow_single: bool = True,
         single_dongle: bool = False,
         event_queue: Any | None = None,
+        stimulator_channel: int | None = None,
+        chan1: int | None = None,
+        chan2: int | None = None,
     ) -> TopologyAOrchestrator:
         """Create a hardware-backed Topology A instance using auto-discovered ports.
 
@@ -119,6 +140,9 @@ class TopologyAOrchestrator(BaseTopology):
             observer_channel=observer_channel,
             observer_hop=observer_hop,
             event_queue=event_queue,
+            stimulator_channel=stimulator_channel,
+            chan1=chan1,
+            chan2=chan2,
         )
 
     def start(self) -> None:
@@ -138,6 +162,7 @@ class TopologyAOrchestrator(BaseTopology):
         # 2. Open stimulator if present
         if self.stimulator is not None:
             self.stimulator.open()
+            self.stimulator.channel = self.stimulator_channel
 
         # 3. In single-dongle passive mode, connect to shared EventQueue if not already attached
         if self.stimulator is None and self.event_queue is None:

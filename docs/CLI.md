@@ -502,6 +502,7 @@ Aliases: `run-topology-a`
 ```text
 Usage: airtell topology-a [-h] [--dev1 DEV1] [--dev2 DEV2] [--mock]
                                    [--chan {37,38,39}]
+                                   [--chan1 {37,38,39}] [--chan2 {37,38,39}]
                                    [--burst-type {ibeacon,altbeacon,eddystone-uid,eddystone-url,eddystone-tlm,gaen}]
                                    [--interval-ms INTERVAL_MS]
                                    [--duration-sec DURATION_SEC]
@@ -515,7 +516,9 @@ Usage: airtell topology-a [-h] [--dev1 DEV1] [--dev2 DEV2] [--mock]
 | `--dev1` | `str` | None | `None` | No | Device 1 serial port (stimulator; auto-discovered if omitted) |
 | `--dev2` | `str` | None | `None` | No | Device 2 serial port (observer; auto-discovered if omitted) |
 | `--mock` | flag | None | `False` | No | Run with in-memory mock serial devices |
-| `--chan` | `int` | `37`, `38`, `39` | `37` | No | Observer capture channel (default: 37) |
+| `--chan` | `int` | `37`, `38`, `39` | `37` | No | Base advertising channel for both devices (default: 37) |
+| `--chan1` | `int` | `37`, `38`, `39` | `None` | No | Override channel for Device 1 (stimulator; defaults to `--chan`) |
+| `--chan2` | `int` | `37`, `38`, `39` | `None` | No | Override channel for Device 2 (observer; defaults to `--chan1`) |
 | `--burst-type` | `str` | `ibeacon`, `altbeacon`, `eddystone-uid`, `eddystone-url`, `eddystone-tlm`, `gaen` | `"ibeacon"` | No | Beacon advertising profile to inject (default: ibeacon) |
 | `--interval-ms` | `int` | `20`..`65535` | `100` | No | Advertising interval in milliseconds (default: 100) |
 | `--duration-sec` | `float` | `>= 0.0` | `5.0` | No | Total execution duration in seconds (default: 5.0) |
@@ -575,6 +578,8 @@ Aliases: *(none)*
 ```text
 Usage: airtell verify-hardware [-h] [--dev1 DEV1] [--dev2 DEV2] [--mock]
                                         [--chan {37,38,39}]
+                                        [--chan1 {37,38,39}]
+                                        [--chan2 {37,38,39}]
                                         [--burst-duration-sec BURST_DURATION_SEC]
                                         [--interval-ms INTERVAL_MS]
                                         [--pcap PCAP] [--json JSON] [--csv CSV]
@@ -586,7 +591,9 @@ Usage: airtell verify-hardware [-h] [--dev1 DEV1] [--dev2 DEV2] [--mock]
 | `--dev1` | `str` | None | `None` | No | Device 1 serial port |
 | `--dev2` | `str` | None | `None` | No | Device 2 serial port |
 | `--mock` | flag | None | `False` | No | Run in mock/offline mode (CI compatible) |
-| `--chan` | `int` | `37`, `38`, `39` | `37` | No | Observer capture channel (default: 37) |
+| `--chan` | `int` | `37`, `38`, `39` | `37` | No | Base advertising channel for both devices (default: 37) |
+| `--chan1` | `int` | `37`, `38`, `39` | `None` | No | Override channel for Device 1 (stimulator; defaults to `--chan`) |
+| `--chan2` | `int` | `37`, `38`, `39` | `None` | No | Override channel for Device 2 (observer; defaults to `--chan1`) |
 | `--burst-duration-sec` | `float` | `>= 0.0` | `0.5` | No | Duration for each burst stage in seconds (default: 0.5) |
 | `--interval-ms` | `int` | `20`..`65535` | `50` | No | Advertising interval in milliseconds (default: 50) |
 | `--pcap` | `str` | None | `None` | No | Output PCAP file path (optional) |

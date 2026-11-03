@@ -82,6 +82,22 @@ def test_cli_parser_public_mode_overrides_multi_channel():
     assert args.multi_channel is False
 
 
+def test_cli_parser_override_precedence_no_magic_numbers():
+    args = parse_radar_args(["--channel", "39", "--room-height", "15.0", "--room-length", "10.0"])
+    assert args.chan1 == 39
+    assert args.chan2 == 38
+    assert args.room_height == 10.0
+    assert args.room_length == 10.0
+
+    parser = build_cli_parser()
+    known_args, remaining = parser.parse_known_args(["--channel", "38", "--room-length", "12.5", "--extra"])
+    assert known_args.chan1 == 38
+    assert known_args.chan2 == 38
+    assert known_args.room_height == 12.5
+    assert known_args.room_length == 12.5
+    assert remaining == ["--extra"]
+
+
 def test_pipeline_fallback_to_mock_on_absent_ports():
     args = parse_radar_args([
         "--port1", "/dev/nonexistent_dongle_1",

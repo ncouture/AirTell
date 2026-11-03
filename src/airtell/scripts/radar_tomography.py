@@ -59,6 +59,25 @@ from sniffle.radar.tracker import AlphaBetaTracker
 from sniffle.radar.models import Node, NodeType, RFLink
 
 
+class _RadarArgumentParser(argparse.ArgumentParser):
+    """ArgumentParser that deterministically resolves channel and room dimension overrides."""
+
+    def parse_known_args(  # type: ignore[override]
+        self,
+        args: Optional[Sequence[str]] = None,
+        namespace: Optional[argparse.Namespace] = None,
+    ) -> Tuple[argparse.Namespace, List[str]]:
+        parsed, remaining = super().parse_known_args(args, namespace)
+        base_chan = parsed.channel
+        parsed.chan1 = parsed.chan1 if parsed.chan1 is not None else base_chan
+
+        base_height = parsed.room_height
+        resolved_height = parsed.room_length if parsed.room_length is not None else base_height
+        parsed.room_height = resolved_height
+        parsed.room_length = resolved_height
+        return parsed, remaining
+
+
 def build_cli_parser() -> argparse.ArgumentParser:
     """Builds comprehensive argument parser for radar_tomography CLI."""
     epilog_text = """
@@ -73,7 +92,7 @@ Step-by-Step Command Examples:
   3. Headless Verification (CI / Automated Testing):
      python3 radar_tomography.py --simulate --headless
 """
-    parser = argparse.ArgumentParser(
+    parser = _RadarArgumentParser(
         description="Passive BLE Human Radar - Multi-Channel Public BLE Device Sensing Engine",
         epilog=epilog_text,
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -88,16 +107,16 @@ Step-by-Step Command Examples:
     hw = parser.add_argument_group("Hardware Connection (Live Dual Sniffle Mode)")
     hw.add_argument("--port1", type=str, default="/dev/ttyUSB0", help="Serial port for Sniffle Receiver 1 (e.g. /dev/ttyUSB0)")
     hw.add_argument("--port2", type=str, default="/dev/ttyUSB1", help="Serial port for Sniffle Receiver 2 (e.g. /dev/ttyUSB1)")
-    hw.add_argument("--chan1", type=int, default=37, choices=[37, 38, 39], help="Primary BLE channel for Dongle 1")
-    hw.add_argument("--chan2", type=int, default=38, choices=[37, 38, 39], help="Primary BLE channel for Dongle 2")
+    hw.add_argument("--channel", type=int, default=37, choices=[37, 38, 39], help="Base primary BLE channel (default: 37)")
+    hw.add_argument("--chan1", type=int, default=None, choices=[37, 38, 39], help="Override primary BLE channel for Dongle 1 (defaults to --channel)")
+    hw.add_argument("--chan2", type=int, default=38, choices=[37, 38, 39], help="Primary BLE channel for Dongle 2 (default: 38)")
     hw.add_argument("--baud", type=int, default=921600, help="Serial baud rate for Sniffle receivers (default: 921600)")
-    hw.add_argument("--channel", type=int, default=37, choices=[37, 38, 39], help="Alias for primary channel")
     hw.add_argument("--multi-channel", action="store_true", default=False, help="Enable multi-channel scanning via receiver spatial diversity")
 
     grid = parser.add_argument_group("Spatial Grid & Algorithm Tuning")
     grid.add_argument("--room-width", type=float, default=20.0, help="Room width X in meters (default: 20.0)")
     grid.add_argument("--room-height", type=float, default=10.0, help="Room height Y in meters (default: 10.0)")
-    grid.add_argument("--room-length", type=float, default=10.0, help="Alias for room height Y in meters")
+    grid.add_argument("--room-length", type=float, default=None, help="Override/alias for room height Y in meters (defaults to --room-height)")
     grid.add_argument("--grid-res", type=float, default=0.2, help="Grid cell size in meters (default: 0.2)")
     grid.add_argument("--threshold", type=float, default=92.0, help="Disturbance percentile threshold (default: 92.0)")
     grid.add_argument("--mac-timeout", type=float, default=30.0, help="Public MAC address inactivity timeout in seconds (default: 30.0)")
@@ -117,8 +136,6 @@ def parse_radar_args(args: Optional[List[str]] = None) -> argparse.Namespace:
     parsed = parser.parse_args(args)
     if parsed.chan1 not in (37, 38, 39) or parsed.chan2 not in (37, 38, 39):
         raise ValueError("Invalid primary advertising channel")
-    if parsed.room_length != 10.0 and parsed.room_height == 10.0:
-        parsed.room_height = parsed.room_length
     if parsed.public_mode:
         parsed.multi_channel = False
     return parsed
@@ -448,8 +465,7 @@ class RadarTomographyPipeline:
 
 
 def main(cli_args: Optional[List[str]] = None) -> int:
-    parser = build_cli_parser()
-    args = parser.parse_args(cli_args)
+    args = parse_radar_args(cli_args)
 
     if args.replay:
         demuxer = StreamDemuxer(verbose=False)
