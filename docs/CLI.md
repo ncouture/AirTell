@@ -706,7 +706,7 @@ airtell ariel --domain education --benchmark --edge-offload --seed 42
 
 **Aliases**: `idbleed`
 
-Audits BLE Link-Layer boolean side-channels across simulated traces (`--mock`), captured PCAP files (`--pcap`), or the canonical specification test suite (`--selftest`).
+Audits BLE Link-Layer boolean side-channels via `airtell.idbleed` across simulated traces (`--mock`), captured PCAP files (`--pcap`), or the 5 canonical protocol invariant checks (`--selftest`, powered by `run_idbleed_protocol_checks()`).
 
 ```bash
 airtell idbleed-verify --selftest --json
@@ -717,7 +717,7 @@ airtell idbleed --mock --feature all --target-mac 5A:11:22:33:44:55 --markdown
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | `--mock` | flag | None | `False` | 1 of 3 | Audit simulated IDBLEED protocol traces |
 | `-i`, `--pcap`, `--input` | `str` | None | `None` | 1 of 3 | Path to BLE PCAP capture file |
-| `--selftest` | flag | None | `False` | 1 of 3 | Run canonical `TestIDBLEEDSpecification` self-test suite |
+| `--selftest` | flag | None | `False` | 1 of 3 | Run canonical `run_idbleed_protocol_checks()` protocol invariant suite |
 | `--feature` | `str` | `all`, `ll-enc`, `csrk`, `app-auth`, `relay` | `"all"` | No | Protocol feature oracle selection |
 | `--target-mac` | `str` | None | `None` | No | Optional peripheral/central MAC address filter |
 | `--json` | flag | None | `False` | No | Output report in JSON format |

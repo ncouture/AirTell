@@ -1,6 +1,6 @@
 # System architecture blueprint for ARIEL privacy entailment and IDBLEED link-layer defense
 
-This document specifies the integrated privacy and protocol hardening architecture in AirTell (`src/airtell/ariel/`, `src/airtell/sidechannel/idbleed_spec.py`, and `src/airtell/defense/`). It unifies Contextual Integrity (CI) neurosymbolic logical entailment at the software agent layer with constant-time Bluetooth Low Energy (BLE) link-layer side-channel suppression at the radio controller boundary.
+This document specifies the integrated privacy and protocol hardening architecture in AirTell (`src/airtell/ariel/`, `src/airtell/idbleed/`, and `src/airtell/defense/`). It unifies Contextual Integrity (CI) neurosymbolic logical entailment at the software agent layer with constant-time Bluetooth Low Energy (BLE) link-layer side-channel suppression at the radio controller boundary.
 
 ## Table of contents
 
@@ -167,7 +167,7 @@ Deterministic memory-size scaling ablations executed via `airtell ariel --ablati
 
 ## 3. IDBLEED link-layer verification pipeline
 
-The IDBLEED verification suite ([`src/airtell/sidechannel/idbleed_spec.py`](../src/airtell/sidechannel/idbleed_spec.py)) audits BLE peripherals and packet captures across four protocol feature sets to measure boolean side-channel distinguishability.
+The IDBLEED verification subpackage ([`src/airtell/idbleed/`](../src/airtell/idbleed/)) audits BLE peripherals and packet captures across four protocol feature sets to measure boolean side-channel distinguishability.
 
 ```mermaid
 flowchart LR
@@ -213,7 +213,14 @@ flowchart LR
 
 ### Verification specification module reference
 
-The root entry point [`idbleed_spec.py`](../idbleed_spec.py) and package [`airtell.sidechannel`](../src/airtell/sidechannel/__init__.py) expose `OracleResult`, `LLOpcode`, `ATTOpcode`, `BLEFrame`, `LLEncryptionReqPayload`, `ATTSignedWritePayload`, `compute_csrk_cmac`, `LLEncryptionOracleEvaluator`, `CSRKSigningOracleEvaluator`, `AppAuthOracleEvaluator`, `IdentityRecord`, `ActiveRelayProbeOrchestrator`, `ble_packet_record_to_frame`, `IdbleedVerificationAnalyzer`, and the 5-test canonical `TestIDBLEEDSpecification` suite (`python3 idbleed_spec.py`).
+The [`airtell.idbleed`](../src/airtell/idbleed/__init__.py) subpackage splits protocol models, oracle evaluators, relay correlation, and stream analysis across four modules while [`airtell.sidechannel`](../src/airtell/sidechannel/__init__.py) re-exports the 14 core verification symbols:
+
+* [`models.py`](../src/airtell/idbleed/models.py) defines `L2CAP_CID_ATT`, `FINDING_TYPE_IDBLEED`, `OracleResult`, `LLOpcode`, `ATTOpcode`, `BLEFrame`, `LLEncryptionReqPayload`, `ATTSignedWritePayload`, `compute_csrk_cmac`, and `IdentityRecord`.
+* [`evaluators.py`](../src/airtell/idbleed/evaluators.py) implements `LLEncryptionOracleEvaluator`, `CSRKSigningOracleEvaluator`, and `AppAuthOracleEvaluator`.
+* [`orchestrator.py`](../src/airtell/idbleed/orchestrator.py) implements `ActiveRelayProbeOrchestrator` across 15-minute RPA rotation windows.
+* [`analyzer.py`](../src/airtell/idbleed/analyzer.py) provides `ble_packet_record_to_frame`, `IdbleedVerificationAnalyzer`, `ProtocolCheckResult`, and the 5-check `run_idbleed_protocol_checks()` protocol invariant verifier (`airtell idbleed-verify --selftest`).
+
+Automated unit, CLI, and adversarial verification run under `pytest` across [`tests/test_idbleed_models.py`](../tests/test_idbleed_models.py), [`tests/test_idbleed_evaluators.py`](../tests/test_idbleed_evaluators.py), [`tests/test_idbleed_cli.py`](../tests/test_idbleed_cli.py), and [`tests/e2e/test_idbleed_e2e.py`](../tests/e2e/test_idbleed_e2e.py).
 
 ---
 
@@ -274,7 +281,7 @@ airtell ariel --domain education --benchmark --edge-offload --seed 42
 # 4. Run memory-scaling ablation across |D_u| = 10, 20, 40, 60
 airtell ariel --domain spa --ablation --memory-sizes 10,20,40,60 --markdown
 
-# 5. Execute canonical IDBLEED specification self-tests
+# 5. Execute canonical IDBLEED protocol invariant checks
 airtell idbleed-verify --selftest --json
 
 # 6. Audit simulated link-layer side-channel features for a target peripheral MAC
