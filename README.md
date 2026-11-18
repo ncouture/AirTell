@@ -125,7 +125,7 @@ The application checks this status continuously via `airtell.device.serial_port.
 
 Full technical documentation is centralized in [`docs/`](docs/):
 - [**Documentation Index**](docs/index.md): Central navigation hub.
-- [**ARIEL Privacy Entailment & IDBLEED Link-Layer Defense Blueprint**](docs/ariel_idbleed_blueprint.md): Unified Contextual Integrity neurosymbolic solver (`ARIELSolver`), IDBLEED side-channel verification (`idbleed_spec.py`), and constant-time BLE defense gateway (`IntegratedDefenseGateway`).
+- [**ARIEL Privacy Entailment & IDBLEED Link-Layer Defense Blueprint**](docs/ariel_idbleed_blueprint.md): Unified Contextual Integrity neurosymbolic solver (`ARIELSolver`), IDBLEED side-channel verification (`src/airtell/idbleed/`), and constant-time BLE defense gateway (`IntegratedDefenseGateway`).
 - [**Unified CLI Reference & Adversarial Ingestion**](docs/CLI.md): Complete CLI reference for topologies, side-channels, deanonymization, and rogue injection.
 - [**Link Layer Traffic Relay Specifications**](docs/relay_specifications.md): Master/Slave topology on USB0/USB1.
 - [**Device Status & LSOF Validation**](docs/device_status.md): In-use determination mechanics.
@@ -296,7 +296,6 @@ airtell/
 │   ├── json_jq.md              # Parsing Wireshark JSON with JQ
 │   ├── tshark.md               # TShark & PCAP dissection guide
 │   └── hardware_setup.md       # Hardware flashing & multi-dongle guide
-├── idbleed/                    # IDBleed research & legacy streaming prototypes
 ├── scripts/                    # Standalone CLI tools, relays, & decoders
 │   ├── code_review.py          # Antigravity SDK review runner (Gemini 3.8 Flash)
 │   ├── advertiser.py           # Connectable peripheral emulator
@@ -317,8 +316,11 @@ airtell/
 ├── src/
 │   ├── airtell/                # Modular testbed framework (`import airtell`)
 │   │   ├── adversarial/        # Deanonymizer, relay bridge, rogue beacons
+│   │   ├── ariel/              # Contextual Integrity neurosymbolic entailment solver
+│   │   ├── defense/            # Constant-time BLE monitor & defense gateway
 │   │   ├── device/             # Serial port lifecycle, lsof check, mock bus
 │   │   ├── extcap/             # Asynchronous Tshark runner & stream parser
+│   │   ├── idbleed/            # IDBLEED link-layer verification oracles & analyzer
 │   │   ├── protocol/           # Wire protocol, beacons, probing, MAC generator
 │   │   ├── scripts/            # Script entrypoints and radar engine wrappers
 │   │   ├── sidechannel/        # BAT allowlist, CSRK counter, encryption side-channels

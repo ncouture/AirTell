@@ -41,7 +41,7 @@ ATT_SIGNED_WRITE_CMD: int = 0xD2
 
 @runtime_checkable
 class BLEFrameProtocol(Protocol):
-    """Structural protocol compatible with `airtell.sidechannel.idbleed_spec.BLEFrame`."""
+    """Structural protocol compatible with `airtell.idbleed.BLEFrame`."""
 
     timestamp: float
     channel: int
@@ -55,7 +55,7 @@ class BLEFrameProtocol(Protocol):
 
 @dataclass
 class MonitorBLEFrame:
-    """Standalone BLE frame container compatible with `idbleed_spec.BLEFrame`.
+    """Standalone BLE frame container compatible with `airtell.idbleed.BLEFrame`.
 
     Attributes:
         timestamp: Frame capture or scheduling timestamp in seconds.
@@ -170,7 +170,7 @@ class _LinkHandshakeState:
 
 
 def coerce_ble_frame(packet: BLEFrameProtocol | BlePacketRecord | Any) -> MonitorBLEFrame:
-    """Coerce an `idbleed_spec.BLEFrame`, `MonitorBLEFrame`, or `BlePacketRecord` into `MonitorBLEFrame`.
+    """Coerce an `airtell.idbleed.BLEFrame`, `MonitorBLEFrame`, or `BlePacketRecord` into `MonitorBLEFrame`.
 
     Args:
         packet: Frame or raw packet record to normalize.

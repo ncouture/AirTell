@@ -1682,11 +1682,8 @@ def handle_ariel(args: argparse.Namespace) -> int:
 
 
 def handle_idbleed_verify(args: argparse.Namespace) -> int:
-    """Audit BLE Link-Layer side-channel leakage using the IDBLEED verification specification."""
-    import io
-    import unittest
-
-    from airtell.sidechannel.idbleed_spec import (
+    """Audit BLE Link-Layer side-channel leakage using the IDBLEED verification subpackage."""
+    from airtell.idbleed import (
         ActiveRelayProbeOrchestrator,
         AppAuthOracleEvaluator,
         ATTOpcode,
@@ -1698,8 +1695,8 @@ def handle_idbleed_verify(args: argparse.Namespace) -> int:
         LLEncryptionReqPayload,
         LLOpcode,
         OracleResult,
-        TestIDBLEEDSpecification,
         compute_csrk_cmac,
+        run_idbleed_protocol_checks,
     )
 
     mock_mode = bool(getattr(args, "mock", False))
@@ -1731,40 +1728,57 @@ def handle_idbleed_verify(args: argparse.Namespace) -> int:
     feature = str(getattr(args, "feature", "all")).lower()
 
     if selftest_mode:
-        suite = unittest.defaultTestLoader.loadTestsFromTestCase(TestIDBLEEDSpecification)
-        stream = io.StringIO()
-        runner = unittest.TextTestRunner(stream=stream, verbosity=2)
-        test_res = runner.run(suite)
-        passed_count = test_res.testsRun - len(test_res.failures) - len(test_res.errors)
+        checks = run_idbleed_protocol_checks()
+        passed_count = sum(1 for c in checks if c.passed)
+        failure_count = len(checks) - passed_count
+        all_passed = failure_count == 0
         payload = {
             "mode": "selftest",
-            "tests_run": test_res.testsRun,
+            "tests_run": len(checks),
             "passed": passed_count,
-            "failures": len(test_res.failures),
-            "errors": len(test_res.errors),
-            "success": test_res.wasSuccessful(),
+            "failures": failure_count,
+            "errors": 0,
+            "success": all_passed,
+            "checks": [
+                {
+                    "name": c.name,
+                    "passed": c.passed,
+                    "oracle_result": c.oracle_result.name,
+                    "detail": c.detail,
+                }
+                for c in checks
+            ],
         }
         if getattr(args, "json", False):
             content = json.dumps(payload, indent=2)
         elif getattr(args, "markdown", False):
-            content = "\n".join(
-                [
-                    "# IDBLEED Specification Canonical Self-Test",
-                    "",
-                    f"- **Tests Run**: `{test_res.testsRun}`",
-                    f"- **Passed**: `{passed_count}`",
-                    f"- **Success**: `{test_res.wasSuccessful()}`",
-                ]
-            )
+            md_lines = [
+                "# IDBLEED Specification Canonical Self-Test",
+                "",
+                f"- **Tests Run**: `{len(checks)}`",
+                f"- **Passed**: `{passed_count}`",
+                f"- **Failures**: `{failure_count}`",
+                f"- **Success**: `{all_passed}`",
+                "",
+                "| Check | Passed | Oracle Result | Detail |",
+                "| :--- | :---: | :---: | :--- |",
+            ]
+            for c in checks:
+                md_lines.append(f"| `{c.name}` | `{c.passed}` | `{c.oracle_result.name}` | {c.detail} |")
+            content = "\n".join(md_lines)
         else:
-            content = (
-                f"IDBLEED Self-Test {'PASSED' if test_res.wasSuccessful() else 'FAILED'}: "
-                f"{passed_count}/{test_res.testsRun} specification checks succeeded."
-            )
+            text_lines = [
+                f"IDBLEED Self-Test {'PASSED' if all_passed else 'FAILED'}: "
+                f"{passed_count}/{len(checks)} protocol checks succeeded."
+            ]
+            for c in checks:
+                status = "PASS" if c.passed else "FAIL"
+                text_lines.append(f"  [{status}] {c.name} ({c.oracle_result.name}): {c.detail}")
+            content = "\n".join(text_lines)
         out_rc = _deliver_formatted_output(content, getattr(args, "output", None))
         if out_rc != 0:
             return out_rc
-        return 0 if test_res.wasSuccessful() else 1
+        return 0 if all_passed else 1
 
     if mock_mode:
         resolved_target = (target_mac or "5A:11:22:33:44:55").upper()
@@ -2644,7 +2658,7 @@ def create_parser(prog: str = "airtell") -> argparse.ArgumentParser:
     p_idbleed.add_argument(
         "--selftest",
         action="store_true",
-        help="Run canonical TestIDBLEEDSpecification verification self-test suite",
+        help="Run canonical IDBLEED protocol invariant self-checks (run_idbleed_protocol_checks)",
     )
     p_idbleed.add_argument(
         "--feature",

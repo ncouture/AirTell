@@ -6,6 +6,9 @@ Resolvable Private Address (RPA) randomization (PoPETs 2025 / ACM CCS 2022).
 
 from __future__ import annotations
 
+import importlib
+from typing import TYPE_CHECKING
+
 from airtell.sidechannel.bat_allowlist import (
     BatAllowlistAnalyzer,
     PeripheralAllowlistState,
@@ -18,22 +21,6 @@ from airtell.sidechannel.differential_encryption import (
     DifferentialEncryptionAnalyzer,
     EncryptionSession,
     EncryptionSessionState,
-)
-from airtell.sidechannel.idbleed_spec import (
-    ActiveRelayProbeOrchestrator,
-    AppAuthOracleEvaluator,
-    ATTOpcode,
-    ATTSignedWritePayload,
-    BLEFrame,
-    CSRKSigningOracleEvaluator,
-    IdbleedVerificationAnalyzer,
-    IdentityRecord,
-    LLEncryptionOracleEvaluator,
-    LLEncryptionReqPayload,
-    LLOpcode,
-    OracleResult,
-    ble_packet_record_to_frame,
-    compute_csrk_cmac,
 )
 from airtell.sidechannel.ll_dissector import (
     ATT_OPCODE_ERROR_RSP,
@@ -225,3 +212,55 @@ __all__ = [
     "ble_packet_record_to_frame",
     "compute_csrk_cmac",
 ]
+
+if TYPE_CHECKING:
+    from airtell.idbleed import (
+        ActiveRelayProbeOrchestrator,
+        AppAuthOracleEvaluator,
+        ATTOpcode,
+        ATTSignedWritePayload,
+        BLEFrame,
+        CSRKSigningOracleEvaluator,
+        IdbleedVerificationAnalyzer,
+        IdentityRecord,
+        LLEncryptionOracleEvaluator,
+        LLEncryptionReqPayload,
+        LLOpcode,
+        OracleResult,
+        ble_packet_record_to_frame,
+        compute_csrk_cmac,
+    )
+
+_IDBLEED_REEXPORTS: frozenset[str] = frozenset(
+    {
+        "OracleResult",
+        "LLOpcode",
+        "ATTOpcode",
+        "BLEFrame",
+        "LLEncryptionReqPayload",
+        "ATTSignedWritePayload",
+        "compute_csrk_cmac",
+        "LLEncryptionOracleEvaluator",
+        "CSRKSigningOracleEvaluator",
+        "AppAuthOracleEvaluator",
+        "IdentityRecord",
+        "ActiveRelayProbeOrchestrator",
+        "ble_packet_record_to_frame",
+        "IdbleedVerificationAnalyzer",
+    }
+)
+
+
+def __getattr__(name: str) -> object:
+    """Lazily re-export the 14 public IDBLEED symbols from `airtell.idbleed` without circular imports."""
+    if name in _IDBLEED_REEXPORTS:
+        idbleed_mod = importlib.import_module("airtell.idbleed")
+        for symbol in _IDBLEED_REEXPORTS:
+            globals()[symbol] = getattr(idbleed_mod, symbol)
+        return globals()[name]
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__() -> list[str]:
+    """Return sorted module attributes including lazy `airtell.idbleed` re-exports."""
+    return sorted(set(globals()) | set(__all__))

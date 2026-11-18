@@ -60,7 +60,7 @@ BYSTANDER_MAC: str = "4E:99:88:77:66:00"
 
 
 class StandaloneOracleOutcome(Enum):
-    """Fallback boolean oracle enumeration matching `idbleed_spec.OracleResult`."""
+    """Fallback boolean oracle enumeration matching `airtell.idbleed.OracleResult`."""
 
     UNPAIRED = 0
     PAIRED = 1
@@ -69,7 +69,7 @@ class StandaloneOracleOutcome(Enum):
 
 @runtime_checkable
 class LinkLayerOracleEvaluatorProtocol(Protocol):
-    """Protocol compatible with `idbleed_spec.LLEncryptionOracleEvaluator`."""
+    """Protocol compatible with `airtell.idbleed.LLEncryptionOracleEvaluator`."""
 
     def process_frame(self, frame: Any) -> tuple[Any, str]:
         """Process a single BLE frame and return `(oracle_result_enum, reason)`."""
@@ -77,7 +77,7 @@ class LinkLayerOracleEvaluatorProtocol(Protocol):
 
 @runtime_checkable
 class RelayProbeOrchestratorProtocol(Protocol):
-    """Protocol compatible with `idbleed_spec.ActiveRelayProbeOrchestrator`."""
+    """Protocol compatible with `airtell.idbleed.ActiveRelayProbeOrchestrator`."""
 
     def evaluate_and_correlate(
         self,
@@ -169,9 +169,9 @@ def _resolve_runtime_idbleed_factories() -> tuple[
     Callable[[str, float], RelayProbeOrchestratorProtocol],
     Callable[..., Any],
 ]:
-    """Load `airtell.sidechannel.idbleed_spec` classes at runtime if merged, else standalone."""
+    """Load `airtell.idbleed` classes at runtime if available, else standalone."""
     try:
-        spec_mod = importlib.import_module("airtell.sidechannel.idbleed_spec")
+        spec_mod = importlib.import_module("airtell.idbleed")
         oracle_cls = getattr(spec_mod, "LLEncryptionOracleEvaluator")
         orch_cls = getattr(spec_mod, "ActiveRelayProbeOrchestrator")
         frame_cls = getattr(spec_mod, "BLEFrame")
