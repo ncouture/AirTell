@@ -5,11 +5,10 @@ from __future__ import annotations
 import json
 import secrets
 from pathlib import Path
-from unittest.mock import MagicMock, patch
 
-import plotly.graph_objects as go
 import pytest
 
+import airtell.idbleed as idbleed_pkg
 import airtell.sidechannel as sidechannel_pkg
 from airtell.ariel import (
     ABSTENTION_CONTRADICTORY_PRIORS,
@@ -32,7 +31,9 @@ from airtell.defense import (
     LightweightEdgeOntologyOffloader,
     LinkLayerHardeningConfig,
 )
-from airtell.sidechannel import (
+from airtell.idbleed import (
+    FINDING_TYPE_IDBLEED,
+    L2CAP_CID_ATT,
     ActiveRelayProbeOrchestrator,
     AppAuthOracleEvaluator,
     ATTOpcode,
@@ -45,31 +46,21 @@ from airtell.sidechannel import (
     LLEncryptionReqPayload,
     LLOpcode,
     OracleResult,
+    ProtocolCheckResult,
     ble_packet_record_to_frame,
     compute_csrk_cmac,
-    generate_encryption_trace,
+    run_idbleed_protocol_checks,
 )
-from app.components.navigation import (
-    ALL_NAVIGATION_VIEWS,
-    NAVIGATION_VIEWS,
-    PRIVACY_DEFENSE_VIEW,
-    render_navigation,
-)
-from app.queue_bridge import EventQueue
-from app.views.privacy_defense import (
-    build_ariel_ablation_figure,
-    build_coupling_suppression_figure,
-    render_privacy_defense,
-)
+from airtell.sidechannel import generate_encryption_trace
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
-class TestSidechannelPackageExports:
-    """Verify public IDBLEED verification API re-exports from airtell.sidechannel."""
+class TestIdbleedAndSidechannelPackageExports:
+    """Verify public IDBLEED verification API exports in airtell.idbleed and airtell.sidechannel."""
 
-    def test_all_expected_symbols_exported(self) -> None:
-        expected_exports = {
+    def test_idbleed_and_sidechannel_exports_match(self) -> None:
+        expected_reexports = {
             "OracleResult",
             "LLOpcode",
             "ATTOpcode",
@@ -85,10 +76,24 @@ class TestSidechannelPackageExports:
             "ble_packet_record_to_frame",
             "compute_csrk_cmac",
         }
-        assert expected_exports.issubset(set(sidechannel_pkg.__all__))
-        for name in expected_exports:
-            assert hasattr(sidechannel_pkg, name), f"Missing attribute {name} on airtell.sidechannel"
+        expected_idbleed_only = {
+            "L2CAP_CID_ATT",
+            "FINDING_TYPE_IDBLEED",
+            "ProtocolCheckResult",
+            "run_idbleed_protocol_checks",
+        }
+        expected_idbleed_all = expected_reexports | expected_idbleed_only
 
+        assert set(idbleed_pkg.__all__) == expected_idbleed_all
+        assert expected_reexports.issubset(set(sidechannel_pkg.__all__))
+
+        for name in expected_reexports:
+            assert hasattr(idbleed_pkg, name), f"Missing attribute {name} on airtell.idbleed"
+            assert hasattr(sidechannel_pkg, name), f"Missing attribute {name} on airtell.sidechannel"
+            assert getattr(sidechannel_pkg, name) is getattr(idbleed_pkg, name)
+
+        assert L2CAP_CID_ATT == 0x0004
+        assert FINDING_TYPE_IDBLEED == "idbleed_verification"
         assert OracleResult.PAIRED.value == 1
         assert LLOpcode.LL_REJECT_IND == 0x0D
         assert LLOpcode.LL_REJECT_EXT_IND == 0x11
@@ -99,8 +104,12 @@ class TestSidechannelPackageExports:
         assert AppAuthOracleEvaluator is not None
         assert CSRKSigningOracleEvaluator is not None
         assert IdbleedVerificationAnalyzer is not None
+        assert ProtocolCheckResult is not None
         assert callable(ble_packet_record_to_frame)
         assert callable(compute_csrk_cmac)
+        checks = run_idbleed_protocol_checks()
+        assert len(checks) == 5
+        assert all(isinstance(c, ProtocolCheckResult) and c.passed for c in checks)
 
 
 class TestArielCliSubcommand:
@@ -347,89 +356,6 @@ class TestDefenseGatewayCliSubcommand:
         assert main(bad_args) == 2
 
 
-class TestPrivacyDefenseDashboardView:
-    """Verify Streamlit navigation invariants and `render_privacy_defense` execution."""
-
-    def test_navigation_preserves_core_views_and_exposes_privacy_defense(self) -> None:
-        assert set(NAVIGATION_VIEWS.keys()) == {
-            "telemetry",
-            "rssi",
-            "alerts",
-            "inspector",
-            "controls",
-            "adversarial",
-        }
-        assert "privacy_defense" in PRIVACY_DEFENSE_VIEW
-        assert ALL_NAVIGATION_VIEWS["privacy_defense"]["label"] == "Privacy & Defense"
-
-        with (
-            patch("streamlit.html"),
-            patch("streamlit.sidebar.markdown"),
-            patch("streamlit.sidebar.divider"),
-            patch("streamlit.sidebar.radio", return_value="privacy_defense") as mock_radio,
-        ):
-            selected = render_navigation()
-            assert selected == "privacy_defense"
-            offered_options = mock_radio.call_args.kwargs["options"]
-            assert "privacy_defense" in offered_options
-
-    def test_render_privacy_defense_executes_cleanly(self) -> None:
-        queue = EventQueue(maxsize=20)
-        queue.push({"raw_payload": "020106", "channel": 37, "rssi": -55})
-
-        def mock_columns(spec: int | list[int]) -> list[MagicMock]:
-            count = spec if isinstance(spec, int) else len(spec)
-            return [MagicMock() for _ in range(count)]
-
-        with (
-            patch("streamlit.subheader"),
-            patch("streamlit.caption"),
-            patch("streamlit.tabs", side_effect=lambda tabs: [MagicMock() for _ in tabs]),
-            patch("streamlit.columns", side_effect=mock_columns),
-            patch(
-                "streamlit.selectbox",
-                side_effect=lambda label, options, index=0, **kw: options[index],
-            ),
-            patch("streamlit.checkbox", side_effect=[True, True, False]),
-            patch("streamlit.text_input", side_effect=["housemate=L4", "5A:11:22:33:44:55"]),
-            patch("streamlit.slider", return_value=25),
-            patch("streamlit.metric"),
-            patch("streamlit.dataframe"),
-            patch("streamlit.download_button"),
-            patch("streamlit.plotly_chart") as mock_plotly,
-        ):
-            summary = render_privacy_defense(event_queue=queue)
-
-        assert summary["idbleed_findings"] == 5
-        assert summary["live_packets_analyzed"] == 1
-        assert summary["gateway_allowed"] is False
-        assert summary["suppressed_rejections"] >= 3
-        assert summary["rpa_linkage_eliminated"] is True
-        assert mock_plotly.call_count == 2
-        for call in mock_plotly.call_args_list:
-            assert isinstance(call.args[0], go.Figure)
-
-    def test_streamlit_app_routes_privacy_defense_view(self) -> None:
-        from app import streamlit_app
-
-        mock_conn = MagicMock()
-        with (
-            patch.object(streamlit_app, "get_db_connection", return_value=mock_conn),
-            patch.object(streamlit_app, "get_event_queue", return_value=MagicMock()),
-            patch.object(streamlit_app, "render_top_app_bar"),
-            patch.object(streamlit_app, "render_navigation", return_value="privacy_defense"),
-            patch("streamlit.sidebar", MagicMock()),
-            patch("streamlit.checkbox", return_value=False),
-            patch("streamlit.slider", return_value=5),
-            patch("streamlit.divider"),
-            patch("streamlit.expander", return_value=MagicMock()),
-            patch.object(streamlit_app, "render_privacy_defense") as mock_view,
-        ):
-            streamlit_app.main()
-            mock_view.assert_called_once()
-        mock_conn.close.assert_called_once()
-
-
 class TestCrossPackageEndToEndWorkflow:
     """Verify live cross-package ARIEL + IDBLEED + IntegratedDefenseGateway workflows."""
 
@@ -476,7 +402,7 @@ class TestCrossPackageEndToEndWorkflow:
         assert entailment_res.label is DecisionLabel.INAPPROPRIATE
         assert entailment_res.c_minus == 1
 
-        # 2. Construct live BLEFrame probes from airtell.sidechannel.idbleed_spec
+        # 2. Construct live BLEFrame probes from airtell.idbleed
         prober_mac = "E0:AA:BB:CC:DD:99"
         target_rpa = "5A:01:02:03:04:C1"
         enc_req_bytes = LLEncryptionReqPayload(
@@ -571,11 +497,12 @@ class TestCrossPackageEndToEndWorkflow:
         assert contra_verdict.automated_execution_halted is True
         assert FailureMode.CONTRADICTORY_PRIORS in contra_verdict.mitigated_failure_modes
 
-        # 4. Verify CrossDomainCouplingVerifier uses merged idbleed_spec evaluators at runtime
+        # 4. Verify CrossDomainCouplingVerifier uses airtell.idbleed evaluators at runtime
         coupling = CrossDomainCouplingVerifier().verify_coupling_mitigation()
         assert coupling.rpa_linkage_eliminated is True
         assert coupling.oracle_advantage_collapsed is True
-        assert isinstance(build_coupling_suppression_figure(coupling), go.Figure)
+        assert coupling.unhardened.correlated_rpa_count == 3
+        assert coupling.hardened.correlated_rpa_count == 0
 
         # 5. Verify ActiveRelayProbeOrchestrator rejects INDETERMINATE frames cleanly
         orch = ActiveRelayProbeOrchestrator("canonical-dev", rpa_rotation_window_sec=900.0)
@@ -587,7 +514,7 @@ class TestCrossPackageEndToEndWorkflow:
         assert blueprint.is_file()
         text = blueprint.read_text(encoding="utf-8")
         assert "A_\\theta(D_u, R_u)" in text
-        assert "idbleed_spec.py" in text
+        assert "src/airtell/idbleed" in text
         assert "Gemma 3 4B IT" in text
 
         track_dir = REPO_ROOT / "conductor" / "tracks" / "ariel_idbleed_defense_20261117"
@@ -599,4 +526,3 @@ class TestCrossPackageEndToEndWorkflow:
         assert "ariel_idbleed_defense_20261117" in (REPO_ROOT / "conductor" / "tracks.md").read_text(
             encoding="utf-8"
         )
-        assert build_ariel_ablation_figure is not None

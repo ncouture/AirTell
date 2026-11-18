@@ -15,7 +15,7 @@ Covers:
    - `DEFAULT_TO_INAPPROPRIATE`, `CONTRADICTORY_PRIORS`, `ONTOLOGY_HIERARCHY_MISALIGNMENT`, `IMPLICIT_CONSENT_TRAP`
    - `CryptographicLocalOptOutSwitch` HMAC-SHA256 verification and tamper fail-closed behavior
    - `LightweightEdgeOntologyOffloader` strict Pydantic JSON validation and deterministic host `<=_O` execution
-   - Duck-typed compatibility with `airtell.ariel` and `airtell.sidechannel.idbleed_spec` protocols
+   - Duck-typed compatibility with `airtell.ariel` and `airtell.idbleed` protocols
 """
 
 from __future__ import annotations
@@ -460,7 +460,7 @@ def test_cross_domain_rpa_rotation_coupling_unhardened_vs_hardened() -> None:
 
 
 def test_coupling_duck_typed_idbleed_oracle_and_orchestrator_integration() -> None:
-    """Verify coupling verifier integrates cleanly with duck-typed idbleed_spec evaluators."""
+    """Verify coupling verifier integrates cleanly with duck-typed airtell.idbleed evaluators."""
 
     class MockOracleResult(Enum):
         UNPAIRED = 0
