@@ -1,5 +1,169 @@
 # Changelog
 
+## [0.6.0](https://github.com/ncouture/AirTell/compare/v0.5.0...v0.6.0) (2026-12-05)
+
+
+### Features
+
+* add sniff subpackage (dissector, PCAP, correlation, telemetry), unified CLI, and e2e test suite ([9f41dec](https://github.com/ncouture/AirTell/commit/9f41dec69f0a9045f668367889c29cf6311978ad))
+* **adversarial:** expand adversarial M1-M4 testbed suite for crypto timing and relay evaluation ([97da1d4](https://github.com/ncouture/AirTell/commit/97da1d416864e8753dcb6ab5c739ddd619511dd9))
+* **ariel:** implement neurosymbolic logical entailment privacy engine ([f88acc4](https://github.com/ncouture/AirTell/commit/f88acc494d28fda2c42437645550a7fecd09432e))
+* **ci:** enforce codeowner authorization on code review workflow and runner ([acaaac8](https://github.com/ncouture/AirTell/commit/acaaac86df4630eb6b3ae6faef06ad4a17eb7449))
+* **cli:** add sidechannel subcommand and dual binary support to AirTell CLI ([8465923](https://github.com/ncouture/AirTell/commit/84659236c4fd25f2dfff9c50a061f935e6b2f15f))
+* **code-review:** authorize codeowner reviews on non-codeowner pull requests ([#235](https://github.com/ncouture/AirTell/issues/235)) ([a6115dd](https://github.com/ncouture/AirTell/commit/a6115dd84023f35b31c05f636c37ed935d317bc4))
+* **defense:** add unified operational defense gateway and side-channel monitor ([1e7b83f](https://github.com/ncouture/AirTell/commit/1e7b83f62daf44c11a3f5224079de9133cc74084))
+* **github:** add issue templates, chooser config, and community discussions guide ([9f4c015](https://github.com/ncouture/AirTell/commit/9f4c015dc6dc9c1e3823e6ddea338cc8c4deb75d))
+* implement Tracks 1–5 (Side-Channel Visualizer, CLI Adversarial Ingestion, Single-Dongle Topology-A, Alert Dispatchers, DuckDB Analytics) ([#58](https://github.com/ncouture/AirTell/issues/58)) ([6049446](https://github.com/ncouture/AirTell/commit/604944691b9d5a7515af43c644b90a3a2c2fed8f))
+* monitoring and adversarial ([#3](https://github.com/ncouture/AirTell/issues/3)) ([5b82b7f](https://github.com/ncouture/AirTell/commit/5b82b7fd486fdde080461cd481be0578dd2ca571))
+* **ouidb:** add spectramesh_ouidb C engine, binary SOUI database, and Python bindings ([#246](https://github.com/ncouture/AirTell/issues/246)) ([9ff00b6](https://github.com/ncouture/AirTell/commit/9ff00b6dafea2883396284767f68f7993828d9f8))
+* **ouidb:** integrate spectra mesh oui database and pcap mac timeline generator ([768f31a](https://github.com/ncouture/AirTell/commit/768f31aa6c786c4970c788b15568ace0332de936))
+* **pcap:** add PCAPNG block parsing, writing, and DLT 256 link-layer support ([b95e9d8](https://github.com/ncouture/AirTell/commit/b95e9d8b5dd4e66d85f8b4b1a2906186150c0289))
+* **privacy:** integrate ARIEL entailment, IDBLEED CLI/dashboard, and defense blueprint ([a1c85e9](https://github.com/ncouture/AirTell/commit/a1c85e97d876e616577426271def3355a283dce4))
+* **relay:** unify master and slave pairing relay into single airtell relay cli ([a6c3749](https://github.com/ncouture/AirTell/commit/a6c3749429c7775a948e42c67b47f4dcfe2e482a))
+* **sidechannel:** add IDBLEED link-layer verification specification ([683eb3e](https://github.com/ncouture/AirTell/commit/683eb3ec6629178334483d838a4d66ab120a783d))
+* **sidechannel:** implement BLE exclusive-use side-channel detection and analysis suite ([7b23538](https://github.com/ncouture/AirTell/commit/7b23538103de265ef9605b9611eaf52a8f251395))
+* **test:** enable dual real Sniffle USB device test execution ([09a24b2](https://github.com/ncouture/AirTell/commit/09a24b2e7ba2f4217aae7d582d3bfd8d7904e9e4))
+* **ui:** update dashboard branding and add web presentation matrix ([17e2e2f](https://github.com/ncouture/AirTell/commit/17e2e2f24ae828b08e5d7cb5c9bfd16e72cb0f7c))
+
+
+### Bug Fixes
+
+* **app:** p1 unclosed SQLite connection on view exception in Streamlit app ([#79](https://github.com/ncouture/AirTell/issues/79)) ([d3c149d](https://github.com/ncouture/AirTell/commit/d3c149d4c16b3b8ed2466463403ea8a38cff86fe))
+* **cache:** pip cache 14 days ([#65](https://github.com/ncouture/AirTell/issues/65)) ([5bbb10b](https://github.com/ncouture/AirTell/commit/5bbb10b1c11a4013e87aab64f70beff352ad5ef0))
+* **ci:** fix ci bug on this branch ([e11763c](https://github.com/ncouture/AirTell/commit/e11763c74e16f8b4f8fda74e14a1c4a9f3ed15b0))
+* **conductor:** p1 correct broken bluetooth_sniffle module paths in ble_adversarial_relay plan ([#84](https://github.com/ncouture/AirTell/issues/84)) ([8787d97](https://github.com/ncouture/AirTell/commit/8787d9772fbb78aa0ead28871d9b926524f8262d))
+* **conductor:** p1 correct broken extcap module paths in tshark_json_stream plan ([#85](https://github.com/ncouture/AirTell/issues/85)) ([9561457](https://github.com/ncouture/AirTell/commit/95614577e50650cc8cff234ed37880396aa4047d))
+* **conductor:** p1 reconcile completed status in ble_adversarial_relay metadata ([#87](https://github.com/ncouture/AirTell/issues/87)) ([546ba57](https://github.com/ncouture/AirTell/commit/546ba571096a912a76a5a542beec8876c5228f96))
+* **conductor:** p1 reconcile completed status in m3_dashboard metadata ([#86](https://github.com/ncouture/AirTell/issues/86)) ([4443384](https://github.com/ncouture/AirTell/commit/44433848291a67902940fa88cc2b659d3ab9b780))
+* **conductor:** p1 resolve topology a and b definition collision in product definition ([#88](https://github.com/ncouture/AirTell/issues/88)) ([03706d6](https://github.com/ncouture/AirTell/commit/03706d69a3a2e507441882463b8bc99ff58d23e9))
+* **conductor:** p2 add missing phase checkpoint markers to tshark_json_stream plan ([#117](https://github.com/ncouture/AirTell/issues/117)) ([0f5f69d](https://github.com/ncouture/AirTell/commit/0f5f69d3be2e366abc4d00a22cff45c220db0376))
+* **conductor:** p2 fix missing app prefix in duckdb spec view paths ([#116](https://github.com/ncouture/AirTell/issues/116)) ([18966f8](https://github.com/ncouture/AirTell/commit/18966f8b3dbaf0eb1ff36cb5d45af1889693c818))
+* **docs:** p1 correct invalid command line examples and wrong argument flags for ble_antistalking_tracker.py and ble_parser.py ([#81](https://github.com/ncouture/AirTell/issues/81)) ([1c18510](https://github.com/ncouture/AirTell/commit/1c18510e23d3929dd39834a75006c646bc2a26b3))
+* **docs:** p1 fix unexpected indentation syntax errors in python code snippets in docs/howto.md and docs/scripts_reference.md ([#80](https://github.com/ncouture/AirTell/issues/80)) ([de80907](https://github.com/ncouture/AirTell/commit/de8090705beef1018413440555361d782a1075ac))
+* **docs:** p1 remove invalid single-dongle verify-hardware command in docs/CLI.md ([#82](https://github.com/ncouture/AirTell/issues/82)) ([e6e7278](https://github.com/ncouture/AirTell/commit/e6e72781aef9cfadb720d954308002aa2e84212e))
+* **docs:** p2 fix 35 broken relative links in docs/2D_tomographic_sensing.md ([#107](https://github.com/ncouture/AirTell/issues/107)) ([a03d15d](https://github.com/ncouture/AirTell/commit/a03d15d46511479a91beabbb420bd35b94f8b34c))
+* **docs:** p2 fix corrupted LaTeX math block closing delimiter in docs/2D_tomographic_sensing.md ([#108](https://github.com/ncouture/AirTell/issues/108)) ([6daa26a](https://github.com/ncouture/AirTell/commit/6daa26a88d475de5d40f1c95ffc57fcb4d25854d))
+* **docs:** p2 remove dead reference to non-existent TEST_INFRA.md in TEST_READY.md ([#109](https://github.com/ncouture/AirTell/issues/109)) ([3b26a2e](https://github.com/ncouture/AirTell/commit/3b26a2e3f605dddc05354917d927844070fa64c0))
+* **docs:** p2 remove non-existent file reference sniffle_exclusive_use_commands.org in docs/AirTell-PoPETs.md ([#111](https://github.com/ncouture/AirTell/issues/111)) ([fc5d447](https://github.com/ncouture/AirTell/commit/fc5d447f62d3056e1eee01f340610fe8f1e28b4b))
+* **extcap:** p1 unbuffered tshark subprocess deadlock on unconsumed stderr ([#75](https://github.com/ncouture/AirTell/issues/75)) ([966c7a9](https://github.com/ncouture/AirTell/commit/966c7a9db61143b4a43f95330317bfd479924a40))
+* **pcap:** p1 assertion crashes on malformed packets in sniffle PCAP reader ([#78](https://github.com/ncouture/AirTell/issues/78)) ([cb18ec8](https://github.com/ncouture/AirTell/commit/cb18ec821787c3f8c5eda42445a187e160fc89fc))
+* **pcap:** p2 buffer length check off-by-one in PcapBleReader global header ([#106](https://github.com/ncouture/AirTell/issues/106)) ([bb5fe4f](https://github.com/ncouture/AirTell/commit/bb5fe4f8fde8ad7a5db146d6a621cb9129fe5e52))
+* **radar:** p2 hardcoded python3.13 shebang in radar_tomography.py ([#105](https://github.com/ncouture/AirTell/issues/105)) ([7f90094](https://github.com/ncouture/AirTell/commit/7f9009471deb389b7fc08ef4d915bbfc90ad83c5))
+* **scanner:** restore Advertiser helper class in scanner script ([5ffbbf8](https://github.com/ncouture/AirTell/commit/5ffbbf835411e5b1f97e450162b8c56d1d2f1870))
+* **scripts:** p1 broken relative script path traversal in code_review and extract_traffic_metadata ([#76](https://github.com/ncouture/AirTell/issues/76)) ([11a5fe6](https://github.com/ncouture/AirTell/commit/11a5fe68fe17c044473d3a6dcfc03c36f220e35d))
+* **scripts:** p2 incomplete MAC validation in sniff_receiver.py ([#103](https://github.com/ncouture/AirTell/issues/103)) ([684d070](https://github.com/ncouture/AirTell/commit/684d0708a587a08643464a44a3b31ee7dd0ab7f7))
+* **scripts:** p2 missing sys.executable and orphan process leak in ble_parser.py ([#102](https://github.com/ncouture/AirTell/issues/102)) ([69f89bc](https://github.com/ncouture/AirTell/commit/69f89bcb027e9118f0cd4f18fbc3fea8e2651800))
+* **scripts:** p2 unhandled payload buffer overflow in advertiser.py ([#104](https://github.com/ncouture/AirTell/issues/104)) ([be2f8cc](https://github.com/ncouture/AirTell/commit/be2f8cc55fb57ecf83de1f37ffa88b82c2a2d620))
+* **storage:** allow cross-thread close by disabling check_same_thread in SQLiteBackend ([#73](https://github.com/ncouture/AirTell/issues/73)) ([b1cabe4](https://github.com/ncouture/AirTell/commit/b1cabe4e565850040a10d593150383f5cbb84ed6))
+* **storage:** p1 connection leak across threads in SQLiteBackend.close() ([#73](https://github.com/ncouture/AirTell/issues/73)) ([a0cc34e](https://github.com/ncouture/AirTell/commit/a0cc34ebacdfff4f6381abd39b8a438bfd6a4ce5))
+* **storage:** p1 SQL injection and unescaped path in DuckDB SQLite ATTACH ([#74](https://github.com/ncouture/AirTell/issues/74)) ([859b520](https://github.com/ncouture/AirTell/commit/859b5208b144bb19b0d5cac8c1519bfce2be0adc))
+* **test:** eliminate hardware test flakiness and reader thread termination ([670a4b0](https://github.com/ncouture/AirTell/commit/670a4b0ee33e35ffa03531c8bf74f5578f86a702))
+* **test:** eliminate marker token thrashing and broad exceptions in hardware fixtures ([4724376](https://github.com/ncouture/AirTell/commit/472437677d8a4f3cb8bc40fdb681df5a30b0d7ca))
+* **tests:** p0 missing Path import causes collection crash in test suites ([#72](https://github.com/ncouture/AirTell/issues/72)) ([708f300](https://github.com/ncouture/AirTell/commit/708f300d6cfd7a8a5346e84ccc3f19ba33a890dd))
+* **tests:** p1 broken imports in standalone radar test scripts ([#77](https://github.com/ncouture/AirTell/issues/77)) ([a8d2434](https://github.com/ncouture/AirTell/commit/a8d24342650dfc96f590b8cb507d53e72c02ab33))
+* **tests:** resolve cli version flag, telemetry schema, and empirical test failures ([#239](https://github.com/ncouture/AirTell/issues/239)) ([3c0d092](https://github.com/ncouture/AirTell/commit/3c0d0922d36664383fbe1d59e6ea59cbbd4d7762))
+
+
+### Performance Improvements
+
+* **app:** move classify_payload import outside per-packet loop in queue_bridge ([#97](https://github.com/ncouture/AirTell/issues/97)) ([bbd2b6d](https://github.com/ncouture/AirTell/commit/bbd2b6d6e6ac5fe1b85e8e2832ece2c5bf795456))
+* **pcap:** eliminate unbuffered I/O on new files in sniffle PcapBleWriter ([#98](https://github.com/ncouture/AirTell/issues/98)) ([9272fe1](https://github.com/ncouture/AirTell/commit/9272fe1366a0807060bc5430330469cf749935b1))
+* **radar:** p3 replace numpy.median on small lists with statistics.median ([#132](https://github.com/ncouture/AirTell/issues/132)) ([6380d9a](https://github.com/ncouture/AirTell/commit/6380d9a8705ed366de7db4b89192864cd6728a6a))
+* **radar:** replace O(N) list.pop(0) with collections.deque in Anomaly and Stream engines ([#93](https://github.com/ncouture/AirTell/issues/93)) ([58f92f6](https://github.com/ncouture/AirTell/commit/58f92f61413bb4dfffa020ed1e883af6dbe163e1))
+* **stream:** avoid quadratic string concatenation in tshark JSON buffer ([#99](https://github.com/ncouture/AirTell/issues/99)) ([b259309](https://github.com/ncouture/AirTell/commit/b259309b1903f2296d65fd36312f3845b326d0d0))
+
+
+### Documentation
+
+* Add link to Sniffle-enabled USB devices in README ([6bdcf75](https://github.com/ncouture/AirTell/commit/6bdcf7587317ccf988af2219a52b8f5966362deb))
+* **contribute:** add CONTRIBUTE.md developer workflow and pre-commit guide ([d9873e5](https://github.com/ncouture/AirTell/commit/d9873e586236c075be335bc508d7ba50521f9ac8))
+* **github:** add docs/GITHUB.md guide and update documentation index ([64be9cc](https://github.com/ncouture/AirTell/commit/64be9ccc2bf223b89134728673bd9394509c6de4))
+* **rssi-radar:** adds docs/2D_tomographic_sensing.md ([b2dfd53](https://github.com/ncouture/AirTell/commit/b2dfd53ad8a2d4c5c834040819ff892ad3a13158))
+* **skill:** update .github/skills/code-review/SKILL.md to use Gemini 4 Argon (Thinking = High) and optimize review protocol ([#229](https://github.com/ncouture/AirTell/issues/229)) ([9e4c7c1](https://github.com/ncouture/AirTell/commit/9e4c7c140975e784505dc151a5d0fdb5d88f2ce2))
+* update documentation, CLI reference, and PoPETs research artifacts ([f777531](https://github.com/ncouture/AirTell/commit/f777531ac0fd9756df6a189a4b9386d6e11b6312))
+
+
+### Code Refactoring
+
+* **app:** replace blocking time.sleep rerun with Streamlit native auto-refresh ([#101](https://github.com/ncouture/AirTell/issues/101)) ([7e18eee](https://github.com/ncouture/AirTell/commit/7e18eee8caf9fcbee726ecc22652c02b339658e4))
+* **conductor:** p1 decompose oversized ble_adversarial_relay track into cohesive modular tracks ([#90](https://github.com/ncouture/AirTell/issues/90)) ([fb55b5a](https://github.com/ncouture/AirTell/commit/fb55b5ae9aa2cac7cd9084071e11d950de9d8126))
+* **conductor:** p1 harmonize global track numbering across registry and track plans ([#91](https://github.com/ncouture/AirTell/issues/91)) ([c5fdc4c](https://github.com/ncouture/AirTell/commit/c5fdc4c4579bdbb53374f68a3a42ce70acaf70fa))
+* **conductor:** p1 replace fictitious sqlalchemy/sqlmodel claims with real databasebackend abstraction ([#92](https://github.com/ncouture/AirTell/issues/92)) ([98a9489](https://github.com/ncouture/AirTell/commit/98a9489e1d6f974f9cc2bc1a4291e77ff9c37cf6))
+* **conductor:** p2 align python styleguide with ruff config and modern pep 8 idioms ([#118](https://github.com/ncouture/AirTell/issues/118)) ([a182629](https://github.com/ncouture/AirTell/commit/a182629975e2857f176a335bcdc284338bdd7dec))
+* **conductor:** p2 formalize single-dongle passive capture mode in product architecture ([#119](https://github.com/ncouture/AirTell/issues/119)) ([8dfc840](https://github.com/ncouture/AirTell/commit/8dfc840766d6ea913cf537dc0b34627747679ae8))
+* **conductor:** p2 remove irrelevant node/go/mobile boilerplate and populate python commands in workflow.md ([#126](https://github.com/ncouture/AirTell/issues/126)) ([1422b7e](https://github.com/ncouture/AirTell/commit/1422b7e7eeb4427289c889f48d273d4bbbbe85d8))
+* **core:** migrate package structure from bluetooth-sniffle to airtell ([6376403](https://github.com/ncouture/AirTell/commit/6376403b43386c24826694213351031e06380778))
+* **core:** migrate package structure from bluetooth-sniffle to airtell ([#57](https://github.com/ncouture/AirTell/issues/57)) ([be4a32c](https://github.com/ncouture/AirTell/commit/be4a32c4d1cd00f1ba92a8225949c0ad42915a6e))
+* **core:** remove sys.modules mutation side-effect in airtell init ([#96](https://github.com/ncouture/AirTell/issues/96)) ([46ffcfb](https://github.com/ncouture/AirTell/commit/46ffcfb036d08a5ade8c910fe20e3f0a9dc459bc))
+* **dissector:** refactor dataclass manual __init__ anti-pattern across beacon hierarchy ([#94](https://github.com/ncouture/AirTell/issues/94)) ([90e7231](https://github.com/ncouture/AirTell/commit/90e7231d7981a90ec7d546036745bc2396db842a))
+* **docs:** p2 document parameter semantic divergence of --json between sidechannel and other subcommands in docs/CLI.md ([#114](https://github.com/ncouture/AirTell/issues/114)) ([b6a0c62](https://github.com/ncouture/AirTell/commit/b6a0c62733fe471c925ab6a38a367066ca31c9e8))
+* **docs:** p2 eliminate duplicate and divergent markdown documentation in src/sniffle/docs/ ([#113](https://github.com/ncouture/AirTell/issues/113)) ([9d0409f](https://github.com/ncouture/AirTell/commit/9d0409f1f5724f94e42c9c41c1dddd85fa4195d8))
+* **docs:** p2 reconcile conflicting root HOWTO.md and harmonize with docs/howto.md ([#112](https://github.com/ncouture/AirTell/issues/112)) ([665f882](https://github.com/ncouture/AirTell/commit/665f8829f3507466813e4d679f6f87c1edcd4136))
+* **errors:** replace bare except clauses with explicit exception handling ([#95](https://github.com/ncouture/AirTell/issues/95)) ([e947fd6](https://github.com/ncouture/AirTell/commit/e947fd640e5f49f911e08c05d87cd520d5318476))
+* **pep8:** p3 eliminate global mutable hardware state across CLI scripts ([#130](https://github.com/ncouture/AirTell/issues/130)) ([7fcec87](https://github.com/ncouture/AirTell/commit/7fcec871ce6f91a8b1faabd88dd4152ab184159f))
+* **pep8:** p3 fix anti-idiomatic comparisons and ambiguous variable names ([#131](https://github.com/ncouture/AirTell/issues/131)) ([b3f9582](https://github.com/ncouture/AirTell/commit/b3f9582f67fee30d09e2d43b16d495e3035f3c10))
+* **scripts:** p1 eliminate 484 lines of duplicated code between airtell and sniffle radar_tomography ([#89](https://github.com/ncouture/AirTell/issues/89)) ([fd006dc](https://github.com/ncouture/AirTell/commit/fd006dc5360bb1f75847b6741fd61a21a9062c2d))
+* **tests:** relocate test scripts out of src/airtell/scripts into tests directory ([#100](https://github.com/ncouture/AirTell/issues/100)) ([436f297](https://github.com/ncouture/AirTell/commit/436f297907350b0739ac48f6bf6dd09f7e457ee9))
+
+
+### Optimizations
+
+* **conductor:** p2 collapse ceremony-heavy 7-phase plans into realistic milestones ([#120](https://github.com/ncouture/AirTell/issues/120)) ([4a34eec](https://github.com/ncouture/AirTell/commit/4a34eec527bfed297b0f2470d0b7347dd8e69f4a))
+* **conductor:** p3 consolidate repetitive documentation reconciliation tasks into automated pre-commit check ([#143](https://github.com/ncouture/AirTell/issues/143)) ([a8cb4d2](https://github.com/ncouture/AirTell/commit/a8cb4d26cf4be590abe9c2407a616faee944b8d4))
+* **docs:** p2 expand README.md project layout tree to cover sidechannel, sniff, telemetry, and idbleed ([#115](https://github.com/ncouture/AirTell/issues/115)) ([9a9264f](https://github.com/ncouture/AirTell/commit/9a9264f6d276a448c3b4d24245500b594439a710))
+* **docs:** p3 add uv package manager workflows to README.md and installation documentation ([#137](https://github.com/ncouture/AirTell/issues/137)) ([13aea84](https://github.com/ncouture/AirTell/commit/13aea84c0c51fb6357912e61649fbbbe535d35c1))
+* **docs:** p3 consolidate Wireshark extcap installation instructions to single source of truth ([#138](https://github.com/ncouture/AirTell/issues/138)) ([f123ab5](https://github.com/ncouture/AirTell/commit/f123ab5f7e82c8c69cd4ed4108a438da50ccdf29))
+
+
+### Continuous Integration
+
+* **code-review:** update .github/workflows/code-review.yml to use Gemini 4 Argon (thinking level = HIGH) and optimize workflow ([#228](https://github.com/ncouture/AirTell/issues/228)) ([44c9461](https://github.com/ncouture/AirTell/commit/44c94616d7b6c5cda751434a62dc6a47c27a686d))
+* **github:** add Gemini 3.8 Flash automated code review workflow, runner, and skill ([2c5b850](https://github.com/ncouture/AirTell/commit/2c5b8507ef3f1b4e8740391e319d97e95ddf6cd5))
+* **release:** fix release-please workflow permissions, deprecated actions, and runner label ([#241](https://github.com/ncouture/AirTell/issues/241)) ([aeb864c](https://github.com/ncouture/AirTell/commit/aeb864c432cfb2d8d29926a2f72cc1d2cb0fa492))
+* **release:** integrate release-please-action with codeowner gating and release automation ([#237](https://github.com/ncouture/AirTell/issues/237)) ([23af686](https://github.com/ncouture/AirTell/commit/23af6868bec860fcaf8e959d208eadf51aed720a))
+* **release:** synchronize backfilled changelog and automate release-please merges ([bd85c28](https://github.com/ncouture/AirTell/commit/bd85c28f2d3c939610c7fa4fb3e07e76a4496eb2))
+
+
+### Tests
+
+* **adversarial:** add M1 and M2 bounds stress test suites ([8f51b46](https://github.com/ncouture/AirTell/commit/8f51b461af76c07d8d362224c1f92d7c69de3101))
+* **audit:** eliminate broad exception suppression and require specific exceptions ([4feab27](https://github.com/ncouture/AirTell/commit/4feab27640df12b0bf2f75d112ff15ca19f0b1a7))
+
+
+### Styles
+
+* **format:** apply codebase-wide ruff formatting and whitespace hygiene ([4aeddbe](https://github.com/ncouture/AirTell/commit/4aeddbe873a912c8c130a4282c73628edbbce9ee))
+
+
+### Miscellaneous Chores
+
+* add src/sniffle/data/*.json to .gitignore for security ([8b3f33e](https://github.com/ncouture/AirTell/commit/8b3f33e16b3e518f3f28ab0977d0b2d41fcf62e1))
+* **cfg:** add .github/CODEOWNERS ([13c9f03](https://github.com/ncouture/AirTell/commit/13c9f03492d0d9c9aa7c85c22a31bfbe3eda4ee2))
+* **clean:** p3 remove unused imports and wildcard imports ([#128](https://github.com/ncouture/AirTell/issues/128)) ([14bcc8b](https://github.com/ncouture/AirTell/commit/14bcc8b676b724c47cb658dfd7d7aeec60867895))
+* **conductor:** p2 normalize status enum values and type casing in metadata files ([#122](https://github.com/ncouture/AirTell/issues/122)) ([81e7599](https://github.com/ncouture/AirTell/commit/81e759959a0e08aaffda773e745e95df0f0600d7))
+* **conductor:** p2 standardize track title key name across all metadata files ([#121](https://github.com/ncouture/AirTell/issues/121)) ([b8de36c](https://github.com/ncouture/AirTell/commit/b8de36c0052288398dcfbd3eefce64def6060c1f))
+* **conductor:** p3 align link list formatting in tshark_json_stream index ([#141](https://github.com/ncouture/AirTell/issues/141)) ([7dd5aee](https://github.com/ncouture/AirTell/commit/7dd5aee62e58009b83f84691af84eb8f3fa82069))
+* **conductor:** p3 correct outdated baud rates, chip models, and notifications dependency in tech-stack.md and pyproject ([#136](https://github.com/ncouture/AirTell/issues/136)) ([f802bf4](https://github.com/ncouture/AirTell/commit/f802bf4c70e85997bc88fe4259c26de041b86b02))
+* **conductor:** p3 prune unused google html/css and javascript styleguides ([#142](https://github.com/ncouture/AirTell/issues/142)) ([f95cb23](https://github.com/ncouture/AirTell/commit/f95cb238f7ab7e62a7dcbf4a2d73ca22ea9b24bf))
+* **conductor:** p3 standardize commit sha bracket formatting in tshark_json_stream plan ([#140](https://github.com/ncouture/AirTell/issues/140)) ([95519c6](https://github.com/ncouture/AirTell/commit/95519c699b12735cb70bb5ed978f5d722a3d94b3))
+* **conductor:** p3 standardize utc iso-8601 timestamps in metadata files ([#139](https://github.com/ncouture/AirTell/issues/139)) ([2f1b711](https://github.com/ncouture/AirTell/commit/2f1b71199acf064c6dfa8877fc28e31d24a31b09))
+* **deps:** synchronize packaging configurations and uv lockfile ([b519111](https://github.com/ncouture/AirTell/commit/b519111a62b07d8bac06cfd53d07d80a415aec32))
+* **docs:** p2 index unlisted documentation files in docs/index.md ([#125](https://github.com/ncouture/AirTell/issues/125)) ([ae55328](https://github.com/ncouture/AirTell/commit/ae55328da2572185956e834257b1e20674cb0b2e))
+* **docs:** p2 update project version numbers in docs and init to match pyproject.toml (0.2.0) ([#124](https://github.com/ncouture/AirTell/issues/124)) ([f2bd1e0](https://github.com/ncouture/AirTell/commit/f2bd1e0967cf49ca33c2987cae9d99faf5eb2000))
+* **docs:** p3 fix empty status shield badge link in README.md ([#134](https://github.com/ncouture/AirTell/issues/134)) ([032d4dd](https://github.com/ncouture/AirTell/commit/032d4dda285de6d9de9664cf413a9f0ac0ca01e4))
+* **docs:** p3 reconcile outdated test suite counts in TEST_READY.md and conductor/tech-stack.md ([#135](https://github.com/ncouture/AirTell/issues/135)) ([8bd1bd2](https://github.com/ncouture/AirTell/commit/8bd1bd274bee083ebf45518339a974b31b506cb3))
+* **docs:** p3 remove chatty conversational artifact from docs/AirTell-PoPETs.md ([#133](https://github.com/ncouture/AirTell/issues/133)) ([56b1f1b](https://github.com/ncouture/AirTell/commit/56b1f1bed8324e6b5f82531c71554de38fa2f004))
+* **logo:** upload new logo images ([4fdddb8](https://github.com/ncouture/AirTell/commit/4fdddb8ac54ef7b90441462b49c831f68b83f2c0))
+* **main:** release 0.3.0 ([b1429a1](https://github.com/ncouture/AirTell/commit/b1429a146cdb44314a8cac787c1be6aecdc614a7))
+* **main:** release 0.3.1 ([43852b3](https://github.com/ncouture/AirTell/commit/43852b30c0b77b9a20ac5dcb3c7ffddf2167c631))
+* **main:** release 0.4.0 ([c3ea237](https://github.com/ncouture/AirTell/commit/c3ea2377572c751e3b133d4cd6d5b6f663361f40))
+* **main:** release 0.5.0 ([ae52254](https://github.com/ncouture/AirTell/commit/ae52254f7f776f650fab42a9d97fc16127d8a791))
+* **review:** ensure ruff lint clean without uv dependency ([#67](https://github.com/ncouture/AirTell/issues/67)) ([9550c98](https://github.com/ncouture/AirTell/commit/9550c98c4acf0e9a64cd3ff42f53110d4fffe311))
+* **review:** ensure unit & integration tests pass without uv dependency ([#68](https://github.com/ncouture/AirTell/issues/68)) ([788b9ec](https://github.com/ncouture/AirTell/commit/788b9ecb321c42050ca52def241f33b001582d53))
+* **shebang:** p3 update legacy python shebangs to python3 ([#129](https://github.com/ncouture/AirTell/issues/129)) ([137875f](https://github.com/ncouture/AirTell/commit/137875fbad53b3822d61df9755a9ae6253f27b8d))
+* **sniffle:** p2 fix mutable default arguments in hardware and relay scripts ([#123](https://github.com/ncouture/AirTell/issues/123)) ([2abd87c](https://github.com/ncouture/AirTell/commit/2abd87cb26d1cda5871c3b432f77ff32cf9f81df))
+* **typing:** p3 modernize legacy typing to PEP 585 and PEP 604 across codebase ([#127](https://github.com/ncouture/AirTell/issues/127)) ([658375f](https://github.com/ncouture/AirTell/commit/658375fb30d5c6461ebd8830f4ced2b5076321e3))
+
 ## [0.5.0](https://github.com/ncouture/AirTell/compare/v0.4.0...v0.5.0) (2026-11-26)
 
 
